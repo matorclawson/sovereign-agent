@@ -36,6 +36,8 @@ import tempfile
 import textwrap
 from pathlib import Path
 
+from managed_scratch import scratch_directory
+
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
 GATES_HEADING = "## Unit 1 gates"
@@ -152,7 +154,9 @@ def main() -> int:
             print(f"  - {line!r}")
         return 1
 
-    with tempfile.TemporaryDirectory(prefix="sovereign-agent-onboarding-smoke-") as tmp:
+    with tempfile.TemporaryDirectory(
+        prefix="sovereign-agent-onboarding-smoke-", dir=scratch_directory()
+    ) as tmp:
         tmp_root = Path(tmp)
         fresh_repo = tmp_root / "repo"
         fresh_cache = tmp_root / "uv-cache"
@@ -172,6 +176,7 @@ def main() -> int:
         env["PATH"] = os.pathsep.join([str(decoy_path), env.get("PATH", "")])
         env["UV_CACHE_DIR"] = str(fresh_cache)
         env["UV_PROJECT_ENVIRONMENT"] = str(fresh_venv)
+        env["TMPDIR"] = str(tmp_root)
         env.pop("VIRTUAL_ENV", None)
 
         _run_step("uv sync", ["uv", "sync"], cwd=fresh_repo, env=env)

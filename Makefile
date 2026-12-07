@@ -35,7 +35,7 @@ verify: lint test
 	$(UV) run --python 3.12 python scripts/verify_source_budget_v2.py
 	$(UV) run --python 3.12 sovereign-agent --help >/dev/null
 	$(UV) run --python 3.12 sovereign-agent doctor
-	@set -eu; demo_parent=$${TMPDIR:-/tmp}; demo_parent=$${demo_parent%/}; \
+	@set -eu; demo_parent=$$($(UV) run --python 3.12 python scripts/managed_scratch.py); \
 	demo_root=$$(mktemp -d "$$demo_parent/sovereign-agent-demo.XXXXXXXX") || exit $$?; \
 	test -n "$$demo_root" && test -d "$$demo_root" || exit 1; \
 	case "$$demo_root" in "$$demo_parent"/sovereign-agent-demo.*) ;; *) exit 1;; esac; \
