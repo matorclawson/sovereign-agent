@@ -18,6 +18,7 @@ from sovereign_agent.assistant_schema import SCHEMA_24 as MIGRATION_24
 from sovereign_agent.assistant_schema import SCHEMA_25 as MIGRATION_25
 from sovereign_agent.assistant_schema import SCHEMA_26 as MIGRATION_26
 from sovereign_agent.assistant_schema import SCHEMA_27 as MIGRATION_27
+from sovereign_agent.managed_paths import authority_marker
 from sovereign_agent.research_schema import SCHEMA as MIGRATION_28
 from sovereign_agent.research_schema import SCHEMA_29 as MIGRATION_29
 
@@ -884,7 +885,7 @@ class Database:
             epoch = self.connection.execute(
                 "SELECT epoch FROM assistant_control WHERE id=1"
             ).fetchone()[0]
-            marker = self.path.with_suffix(".authority")
+            marker = authority_marker(self.path)
             try:
                 with marker.open("x") as authority:
                     authority.write(epoch)

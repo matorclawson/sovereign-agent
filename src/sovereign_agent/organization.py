@@ -26,6 +26,7 @@ from sovereign_agent.fencing import (
 )
 from sovereign_agent.governance import project_outcome, project_ruling
 from sovereign_agent.ids import new_id, utc_now
+from sovereign_agent.managed_paths import OrganizationPaths
 from sovereign_agent.models import (
     Acceptance,
     Actor,
@@ -67,8 +68,9 @@ from sovereign_agent.workspace import (
 class Organization:
     def __init__(self, root: Path) -> None:
         self.root = root.resolve()
-        self.config_path = self.root / "sovereign.toml"
-        self.db = Database(self.root / ".sovereign" / "organization.db")
+        self.paths = OrganizationPaths(self.root)
+        self.config_path = self.paths.config
+        self.db = Database(self.paths.database)
         self.actors = (
             {actor.id: actor for actor in load_actors(self.config_path)}
             if self.config_path.exists()
@@ -85,7 +87,7 @@ class Organization:
     @classmethod
     def init(cls, root: Path) -> Organization:
         root.mkdir(parents=True, exist_ok=True)
-        write_config(root / "sovereign.toml")
+        write_config(OrganizationPaths(root).config)
         (root / "governance" / "outcomes").mkdir(parents=True, exist_ok=True)
         (root / "governance" / "rulings").mkdir(parents=True, exist_ok=True)
         (root / "artifacts").mkdir(exist_ok=True)
@@ -607,7 +609,7 @@ class Organization:
                     f"Use one of: {', '.join(sorted(WORKSPACE_POLICIES))}.",
                     category="unknown_workspace_policy",
                 )
-            workspace = self.root / ".sovereign" / "runs" / assignment.workspace_id
+            workspace = self.paths.runs / assignment.workspace_id
             # Checked here, alongside the policy validation above and before
             # ANYTHING else -- same reasoning, same placement. The symlink guard
             # inside reclaim_workspace only fires at the very end of this
@@ -1471,7 +1473,7 @@ class Organization:
         name/value mismatch this unit exists to remove, one scope up.
         """
         assignment = self._assignment(execution)
-        output = self.root / ".sovereign" / "runs" / assignment.workspace_id / ".sovereign-out"
+        output = self.paths.runs / assignment.workspace_id / ".sovereign-out"
         for deliverable in sow.deliverables:
             # A deliverable name comes from a governed record, but it is still
             # an unvalidated string: a `../` segment or an absolute path must

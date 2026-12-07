@@ -1,10 +1,35 @@
-"""Resolve the managed scratch directory for Sovereign Agent operations."""
+"""Locate Sovereign Agent organization data and managed scratch."""
 
 import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 MAC_MINI_ROOT = Path("/Volumes/ZeoWorkCS/zeo")
+
+
+@dataclass(frozen=True)
+class OrganizationPaths:
+    """Paths for an organization rooted at its logical working directory."""
+
+    root: Path
+
+    @property
+    def config(self) -> Path:
+        return self.root / "sovereign.toml"
+
+    @property
+    def database(self) -> Path:
+        return self.root / ".sovereign" / "organization.db"
+
+    @property
+    def runs(self) -> Path:
+        return self.root / ".sovereign" / "runs"
+
+
+def authority_marker(database: Path) -> Path:
+    """Locate the fencing marker next to the database that owns it."""
+    return database.with_suffix(".authority")
 
 
 def scratch_directory() -> Path:

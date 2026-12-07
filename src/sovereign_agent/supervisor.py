@@ -165,7 +165,7 @@ def recover_abandoned_assignments(
             evidence_refs=[],
         )
         receipt_json = canonical_receipt_json(receipt)
-        workspace = org.root / ".sovereign" / "runs" / assignment.workspace_id
+        workspace = org.paths.runs / assignment.workspace_id
         # Written to disk too, matching every other receipt's durability --
         # `_require_deliverables`/`accept`/Chapter 3's own exercise all read
         # `receipt.json` straight from the workspace root, and a recovery

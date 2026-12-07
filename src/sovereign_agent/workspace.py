@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from sovereign_agent.errors import Refusal
+from sovereign_agent.managed_paths import OrganizationPaths
 
 # The only two values `Actor.workspace_policy` may hold. A value outside this
 # set fails closed rather than silently falling back to a default -- the same
@@ -146,12 +147,13 @@ class BoundarySnapshot:
 
 def snapshot_boundary(org_root: Path, workspace: Path) -> BoundarySnapshot:
     org_root = org_root.resolve()
+    database = OrganizationPaths(org_root).database
     exclude = frozenset(
         {
             workspace.resolve(),
-            (org_root / ".sovereign" / "organization.db").resolve(),
-            (org_root / ".sovereign" / "organization.db-wal").resolve(),
-            (org_root / ".sovereign" / "organization.db-shm").resolve(),
+            database.resolve(),
+            database.with_name(database.name + "-wal").resolve(),
+            database.with_name(database.name + "-shm").resolve(),
         }
     )
     digests: dict[str, str] = {}

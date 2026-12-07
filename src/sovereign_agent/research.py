@@ -22,6 +22,7 @@ from sovereign_agent.agent_loop import Limits, run_loop
 from sovereign_agent.database import Database
 from sovereign_agent.events import append_event
 from sovereign_agent.ids import utc_now
+from sovereign_agent.managed_paths import OrganizationPaths
 from sovereign_agent.model_turn import Model
 from sovereign_agent.models import Outcome, OutcomeState
 from sovereign_agent.tool_dispatch import Dispatcher
@@ -47,9 +48,8 @@ def check_root(root: Path, profile: str) -> None:
     """Reject ambiguous roots before opening a writer or seeding the shop."""
     if (root / "agent.sqlite").is_symlink():
         raise ValueError("agent.sqlite must be the canonical file, not an alias")
-    if profile == "research" and (
-        (root / "sovereign.toml").exists() or (root / ".sovereign/organization.db").exists()
-    ):
+    paths = OrganizationPaths(root)
+    if profile == "research" and (paths.config.exists() or paths.database.exists()):
         raise ValueError("research requires a standalone agent root, not an organization root")
     path = safe_join(root, "agent.sqlite")
     if not path.exists():
@@ -508,7 +508,8 @@ def apply(db: Database, root: Path, claim: queue.Claim, proposal: Proposal) -> N
                 (identifier, claim.id, raw),
             )
             allowance.charge(db, claim.session, current["campaign"], "evaluations", 1)
-            workspace = safe_join(root, ".sovereign/runs/" + claim.id)
+            runs = OrganizationPaths(root).runs.relative_to(root)
+            workspace = safe_join(root, f"{runs}/{claim.id}")
             workspace.mkdir(parents=True, exist_ok=True, mode=0o700)
             (workspace / "proposal.json").write_text(proposal.model_dump_json())
             (workspace / "proposal.json").chmod(0o600)

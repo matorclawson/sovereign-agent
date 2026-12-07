@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from sovereign_agent.database import Database
-from sovereign_agent.managed_paths import scratch_directory
+from sovereign_agent.managed_paths import authority_marker, scratch_directory
 
 
 def health(db: Database) -> dict[str, Any]:
@@ -99,7 +99,7 @@ def restore(db: Database, source: Path) -> None:
                 prepared.commit()
                 with db.immediate() as connection:
                     connection.execute("UPDATE assistant_control SET paused=1 WHERE id=1")
-                marker = db.path.with_suffix(".authority")
+                marker = authority_marker(db.path)
                 replacement = marker.with_name(marker.name + "." + epoch)
                 with replacement.open("x") as stream:
                     stream.write(epoch)

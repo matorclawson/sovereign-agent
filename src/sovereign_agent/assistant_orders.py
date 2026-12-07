@@ -13,6 +13,7 @@ from typing import Any, Protocol
 from sovereign_agent.assistant_work import Claim, assert_current
 from sovereign_agent.database import Database
 from sovereign_agent.events import append_event
+from sovereign_agent.managed_paths import authority_marker
 
 
 @dataclass(frozen=True)
@@ -215,7 +216,7 @@ def revoke(db: Database, identifier: str, *, actor: str, policy: SpendingPolicy)
 
 def _operator_state(db: Database) -> None:
     control = db.connection.execute("SELECT * FROM assistant_control WHERE id=1").fetchone()
-    if control["paused"] or db.path.with_suffix(".authority").read_text() != control["epoch"]:
+    if control["paused"] or authority_marker(db.path).read_text() != control["epoch"]:
         raise PermissionError("paused or replaced state requires account recovery")
 
 

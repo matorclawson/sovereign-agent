@@ -14,6 +14,7 @@ from typing import Any
 
 from sovereign_agent.database import Database
 from sovereign_agent.events import append_event
+from sovereign_agent.managed_paths import authority_marker
 
 
 @dataclass(frozen=True)
@@ -339,7 +340,7 @@ def assert_current(connection: sqlite3.Connection, work: Claim, now: float | Non
     control = connection.execute("SELECT epoch,paused FROM assistant_control WHERE id=1").fetchone()
     location = connection.execute("PRAGMA database_list").fetchone()[2]
     try:
-        current_epoch = Path(location).with_suffix(".authority").read_text()
+        current_epoch = authority_marker(Path(location)).read_text()
     except OSError:
         raise PermissionError("authority marker is unavailable") from None
     if (
