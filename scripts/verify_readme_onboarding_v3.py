@@ -36,7 +36,7 @@ import tempfile
 import textwrap
 from pathlib import Path
 
-from managed_scratch import scratch_directory
+from sovereign_agent.managed_paths import scratch_directory
 
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"

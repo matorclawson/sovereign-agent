@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from sovereign_agent.database import Database
+from sovereign_agent.managed_paths import scratch_directory
 
 
 def health(db: Database) -> dict[str, Any]:
@@ -79,7 +80,9 @@ def restore(db: Database, source: Path) -> None:
         if versions != db.applied_versions():
             raise ValueError("restore requires the same schema version; migrate a copy first")
         # Prepare the restored image before disturbing active state.
-        with tempfile.TemporaryDirectory(prefix="sovereign-restore-") as temporary:
+        with tempfile.TemporaryDirectory(
+            prefix="sovereign-restore-", dir=scratch_directory()
+        ) as temporary:
             image = Path(temporary) / "restored.sqlite"
             epoch = uuid.uuid4().hex
             with sqlite3.connect(image) as prepared:
